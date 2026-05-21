@@ -1,0 +1,22 @@
+# Env & secrets
+.env
+.dlt/secrets.toml
+
+# Local data & cache
+.local/
+zip_files/
+*.zip
+local/
+backups/
+backup.sh
+restore.sh
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# dlt internals
+.dlt/pipelines/
