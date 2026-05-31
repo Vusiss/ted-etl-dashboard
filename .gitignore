@@ -22,7 +22,9 @@ __pycache__/
 .dlt/pipelines/
 
 # dbt — artefakty generowane automatycznie (nie commitować)
-dbt/dbt_packages/   # instalowane przez `dbt deps` (jak node_modules)
-dbt/target/         # skompilowany SQL i artefakty runów
-dbt/logs/           # logi dbt
-dbt/.user.yml       # ID użytkownika dbt (generowane automatycznie)
+dbt/dbt_packages/   
+dbt/target/         
+dbt/logs/        
+dbt/.user.yml      
+
+logs/
