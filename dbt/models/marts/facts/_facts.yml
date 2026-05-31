@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: fact_contract_award
+    description: >
+      Tabela faktów — udzielone zamówienia publiczne TED 2018–2023.
+      Ziarno: jeden wiersz = jedno ID_AWARD (jedno udzielone zamówienie).
+      Filtr: CANCELLED=0, INFO_ON_NON_AWARD IS NULL, ID_AWARD IS NOT NULL.
+    columns:
+      - name: award_key
+        description: "Klucz zastępczy (BIGINT)"
+        tests:
+          - unique
+          - not_null
+
+      - name: date_key
+        description: "FK → dim_date (19000101 gdy brak daty)"
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: buyer_key
+        description: "FK → dim_buyer (-1 gdy brak dopasowania)"
+        tests:
+          - not_null
+
+      - name: supplier_key
+        description: "FK → dim_supplier (-1 gdy brak dopasowania)"
+        tests:
+          - not_null
+
+      - name: product_key
+        description: "FK → dim_product (-1 gdy brak dopasowania)"
+        tests:
+          - not_null
+
+      - name: location_key
+        description: "FK → dim_location (-1 gdy brak dopasowania)"
+        tests:
+          - not_null
+
+      - name: award_value_euro
+        description: "Wartość zamówienia w EUR (NULL gdy brak lub ujemna)"
+
+      - name: number_offers
+        description: "Liczba złożonych ofert"
+
+      - name: days_to_award
+        description: "Liczba dni od ogłoszenia do udzielenia (NULL gdy ujemna / brak daty)"
+
+      - name: subcontracted
+        description: "Podwykonawstwo (Yes/No/Unknown)"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Yes', 'No', 'Unknown']
+
+      - name: contract_type
+        description: "Typ kontraktu (Works/Supplies/Services/Not specified)"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Works', 'Supplies', 'Services', 'Not specified']
+
+      - name: award_criteria
+        description: "Kryterium oceny (Lowest price / Best price-quality ratio / Other criteria)"
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - 'Lowest price'
+                  - 'Best price-quality ratio'
+                  - 'Other criteria'
+                  - 'Not specified'
