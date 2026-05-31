@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Wymiar czasu — kalendarz 2014-2024 + sentinel row 19000101"
+    columns:
+      - name: date_key
+        description: "Klucz zastępczy YYYYMMDD; 19000101 = brak daty"
+        tests:
+          - unique
+          - not_null
+      - name: is_weekend
+        description: "Czy dzień weekendowy (Yes/No); NULL dla sentinel"
+        tests:
+          - accepted_values:
+              config:
+                where: "date_key != 19000101"
+              arguments:
+                values: ['Yes', 'No']
+
+  - name: dim_buyer
+    description: "Wymiar nabywcy — instytucje zamawiające (zdeduplikowane wg cae_name + kraj)"
+    columns:
+      - name: buyer_key
+        description: "Klucz zastępczy nabywcy"
+        tests:
+          - unique
+          - not_null
+      - name: buyer_name
+        description: "Nazwa instytucji zamawiającej"
+        tests:
+          - not_null
+      - name: country_code
+        description: "Kod ISO kraju (2 znaki)"
+        tests:
+          - not_null
+
+  - name: dim_supplier
+    description: "Wymiar wykonawcy — zdeduplikowani wykonawcy (po rozbiciu wielowartościowych WIN_NAME)"
+    columns:
+      - name: supplier_key
+        description: "Klucz zastępczy wykonawcy"
+        tests:
+          - unique
+          - not_null
+      - name: supplier_name
+        description: "Nazwa wykonawcy"
+        tests:
+          - not_null
+      - name: entity_type
+        description: "Typ podmiotu (SME / Consortium / Large Enterprise / Unknown)"
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - 'SME (Small & Medium Enterprise)'
+                  - 'Consortium / Group'
+                  - 'Large Enterprise'
+                  - 'Unknown'
+
+  - name: dim_product
+    description: "Wymiar produktu — hierarchia kodów CPV (dział → grupa → klasa → kategoria → produkt)"
+    columns:
+      - name: product_key
+        description: "Klucz zastępczy produktu"
+        tests:
+          - unique
+          - not_null
+      - name: cpv_code
+        description: "8-cyfrowy kod CPV (INTEGER)"
+        tests:
+          - unique
+          - not_null
+      - name: cpv_division
+        description: "Dział CPV (2 cyfry)"
+        tests:
+          - not_null
+
+  - name: dim_location
+    description: "Wymiar lokalizacji — kody NUTS miejsca realizacji zamówienia"
+    columns:
+      - name: location_key
+        description: "Klucz zastępczy lokalizacji"
+        tests:
+          - unique
+          - not_null
+      - name: nuts_code
+        description: "Kod NUTS (lub kod kraju)"
+        tests:
+          - unique
+          - not_null
+      - name: country_code
+        description: "Kod ISO kraju"
+        tests:
+          - not_null
