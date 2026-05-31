@@ -1,0 +1,90 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Surowe dane TED załadowane przez pipeline dlt"
+    tables:
+      - name: contract_award_notices
+        description: "Ogłoszenia o udzieleniu zamówienia (CAN) 2018–2023 — 6.2M wierszy"
+        columns:
+          - name: id_notice_can
+            description: "Unikalny identyfikator ogłoszenia CAN"
+          - name: id_award
+            description: "Identyfikator udzielonego zamówienia (klucz ziarna faktów)"
+          - name: dt_dispatch
+            description: "Data wysłania ogłoszenia (format DD/MM/YY)"
+          - name: dt_award
+            description: "Data udzielenia zamówienia (format DD/MM/YY)"
+          - name: cae_name
+            description: "Nazwa instytucji zamawiającej"
+          - name: cae_type
+            description: "Typ instytucji zamawiającej (kod)"
+          - name: main_activity
+            description: "Główna działalność zamawiającego"
+          - name: iso_country_code
+            description: "Kod ISO kraju zamawiającego"
+          - name: tal_location_nuts
+            description: "Kod NUTS miejsca realizacji (rozdzielony ---)"
+          - name: cpv
+            description: "Kod CPV produktu/usługi (rozdzielony ---)"
+          - name: win_name
+            description: "Nazwa zwycięzcy przetargu (rozdzielony ---)"
+          - name: win_country_code
+            description: "Kod kraju zwycięzcy (rozdzielony ---)"
+          - name: award_value_euro
+            description: "Wartość zamówienia w EUR"
+          - name: award_value_euro_fin_1
+            description: "Wartość zamówienia w EUR (korekta 1)"
+          - name: award_est_value_euro
+            description: "Szacowana wartość zamówienia w EUR"
+          - name: number_offers
+            description: "Liczba złożonych ofert"
+          - name: cancelled
+            description: "Flaga anulowania (0/1)"
+          - name: b_subcontracted
+            description: "Flaga podwykonawstwa (Y/N)"
+          - name: b_eu_funds
+            description: "Flaga finansowania unijnego (Y/N)"
+          - name: b_fra_agreement
+            description: "Flaga umowy ramowej (Y/N)"
+          - name: b_gpa
+            description: "Flaga objęcia GPA (Y/N)"
+          - name: b_contractor_sme
+            description: "Flaga MŚP (Y/N)"
+          - name: b_awarded_to_a_group
+            description: "Flaga konsorcjum (Y/N)"
+          - name: top_type
+            description: "Typ procedury przetargowej"
+          - name: type_of_contract
+            description: "Typ kontraktu (W/U/S)"
+          - name: crit_code
+            description: "Kod kryterium oceny (M/V/L)"
+          - name: info_on_non_award
+            description: "Informacja o nieudzieleniu zamówienia (NULL = udzielono)"
+
+      - name: contract_notices
+        description: "Ogłoszenia o zamówieniu (CFC) 2018–2023 — 7.7M wierszy"
+        columns:
+          - name: id_notice_cn
+            description: "Unikalny identyfikator ogłoszenia CFC"
+          - name: dt_dispatch
+            description: "Data wysłania ogłoszenia (format DD/MM/YY)"
+          - name: cae_name
+            description: "Nazwa instytucji zamawiającej"
+          - name: cpv
+            description: "Kod CPV (rozdzielony ---)"
+          - name: iso_country_code
+            description: "Kod ISO kraju"
+          - name: cancelled
+            description: "Flaga anulowania"
+
+      - name: cpv_codes
+        description: "Słownik kodów CPV 2008 wer. 2013"
+        columns:
+          - name: code
+            description: "Kod CPV w formacie 8-cyfry-check (np. 79411000-8)"
+          - name: en
+            description: "Nazwa CPV po angielsku"
+          - name: pl
+            description: "Nazwa CPV po polsku"

@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_contract_award_notices
+    description: >
+      Oczyszczone ogłoszenia o udzieleniu zamówienia (CAN).
+      Daty skonwertowane do DATE, wartości do NUMERIC, trim na wszystkich tekstach.
+    columns:
+      - name: id_award
+        description: "Identyfikator udzielonego zamówienia"
+      - name: id_notice_can
+        description: "Identyfikator ogłoszenia CAN"
+      - name: dt_dispatch
+        description: "Data wysłania ogłoszenia (DATE)"
+      - name: dt_award
+        description: "Data udzielenia zamówienia (DATE)"
+      - name: days_to_award
+        description: "Liczba dni od ogłoszenia do udzielenia zamówienia (NULL gdy ujemne)"
+      - name: award_value_euro
+        description: "Wartość zamówienia EUR (z fallback na fin_1, ujemne → NULL)"
+      - name: number_offers
+        description: "Liczba złożonych ofert (ujemne → NULL)"
+
+  - name: stg_contract_notices
+    description: >
+      Oczyszczone ogłoszenia o zamówieniu (CFC).
+      Daty skonwertowane do DATE.
+
+  - name: stg_cpv_codes
+    description: >
+      Słownik kodów CPV po oczyszczeniu.
+      Kolumna cpv_code_raw zawiera oryginalny format 8-cyfr-check (np. 79411000-8).
+    columns:
+      - name: cpv_code_raw
+        description: "Kod CPV w formacie 8-cyfry-check (np. 79411000-8)"
+        tests:
+          - not_null
+      - name: cpv_name_en
+        description: "Nazwa CPV po angielsku"

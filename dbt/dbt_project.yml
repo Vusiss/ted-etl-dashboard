@@ -1,0 +1,30 @@
+name: ted_dw
+version: '1.0.0'
+config-version: 2
+
+profile: ted
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  ted_dw:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      dimensions:
+        +schema: marts
+        +materialized: table
+      facts:
+        +schema: marts
+        +materialized: table
