@@ -163,3 +163,60 @@ Lookup/decoding macros (raw code → readable label):
   only ~6% of rows; treat it as indicative.
 - **Name dedup is lossy by design.** `normalize_entity_name` Initial-Caps names
   so `"ACME  Ltd"`, `"acme ltd"` and `"Acme—Ltd"` collapse to one entity.
+
+---
+
+# Orchestration (Dagster)
+
+The whole pipeline — dlt ingestion **and** the dbt warehouse — is orchestrated as
+a single Dagster asset graph (`orchestration/`). Raw ingestion assets are wired
+as the upstream dependencies of the dbt sources, so Dagster understands the full
+lineage and you can materialise any slice of it.
+
+```
+[raw/contract_notices]        ┐
+[raw/contract_award_notices]  ├─(dlt)→ raw schema ─→ stg_* (views) ─→ dim_* / fact_* (tables)
+[raw/cpv_codes]               ┘                              (dbt build = run + test)
+```
+
+| File | Role |
+|---|---|
+| `orchestration/raw_assets.py` | Three `@asset`s (one per source) running the dlt resources from `pipeline/ted_raw_load.py`; keyed `["raw", <table>]`. |
+| `orchestration/dbt_assets.py` | `@dbt_assets` over the dbt manifest; `dbt build` runs models + tests. A translator maps dbt sources to the raw asset keys. |
+| `orchestration/__init__.py` | `Definitions`: assets, the `dbt` resource, two jobs and a (stopped) weekly schedule. |
+| `pyproject.toml` | `[tool.dagster]` entry so `dagster dev` finds the code location. |
+
+## Install
+
+Dagster is not in `requirements.txt` (it has its own dependency tree). Install it
+into the project venv:
+
+```bash
+source .venv/bin/activate
+pip install "dagster>=1.9" dagster-webserver dagster-dbt
+```
+
+## Run
+
+Both dlt and dbt read the same `POSTGRES_*` variables, so export `.env` first and
+launch from the repo root:
+
+```bash
+set -a && source .env && set +a
+dagster dev
+```
+
+Open http://localhost:3000. In the UI you can:
+
+- **Materialise all** — runs the full graph (re-downloads ~800 MB, ~30 min, then
+  rebuilds and tests the warehouse).
+- **Materialise only the dbt assets** — rebuilds + tests the marts without
+  re-ingesting (the common inner-loop action).
+
+## Jobs & schedule
+
+| Name | Selection |
+|---|---|
+| `ted_full_refresh` | Everything: re-ingest raw → `dbt build`. |
+| `ted_dbt_build` | dbt models + tests only. |
+| `weekly_full_refresh` | `ted_full_refresh` every Monday 03:00 (created **stopped**; enable it in the UI). |
