@@ -1,0 +1,110 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw TED (Tenders Electronic Daily) data loaded by the dlt pipeline."
+    tables:
+      - name: contract_award_notices
+        description: "Contract Award Notices (CAN) 2018–2023 — who won which contract. ~6.2M rows."
+        columns:
+          - name: id_notice_can
+            description: "Award notice identifier. One notice groups all award lots of a procedure."
+          - name: id_award
+            description: "Award (lot) identifier — the natural key of the fact grain."
+          - name: dt_dispatch
+            description: "Notice dispatch date (string, DD/MM/YY)."
+          - name: dt_award
+            description: "Contract award date (string, DD/MM/YY)."
+          - name: cae_name
+            description: "Contracting authority (buyer) name. May pack several authorities separated by ';' or '---'."
+          - name: cae_type
+            description: "Contracting authority type code (1/2/3/4/5/5A/6/8/N/R/Z)."
+          - name: main_activity
+            description: "Main activity of the buyer (free text; multi-value comma separated)."
+          - name: iso_country_code
+            description: "Buyer ISO country code (2 letters)."
+          - name: tal_location_nuts
+            description: "NUTS code(s) of the place of performance ('---' separated)."
+          - name: cae_town
+            description: "Buyer town ('---' separated when multiple)."
+          - name: cae_postal_code
+            description: "Buyer postal code ('---' separated when multiple)."
+          - name: cpv
+            description: "CPV product/service code(s) ('---' separated)."
+          - name: additional_cpvs
+            description: "Additional CPV codes ('---' separated)."
+          - name: win_name
+            description: "Winner (supplier) name(s) ('---' separated)."
+          - name: win_country_code
+            description: "Winner country code(s) ('---' separated)."
+          - name: award_value_euro
+            description: "Awarded value in EUR (string)."
+          - name: award_value_euro_fin_1
+            description: "Awarded value in EUR, correction 1 (fallback for award_value_euro)."
+          - name: award_est_value_euro
+            description: "Estimated value in EUR (string)."
+          - name: number_offers
+            description: "Number of tenders received (string)."
+          - name: cancelled
+            description: "Cancellation flag (0 = active, 1 = cancelled)."
+          - name: info_on_non_award
+            description: "Set when no contract was awarded; NULL means a contract was awarded."
+          - name: b_subcontracted
+            description: "Subcontracting flag (Y/N)."
+          - name: b_eu_funds
+            description: "EU funding flag (Y/N)."
+          - name: b_fra_agreement
+            description: "Framework agreement flag (Y/N)."
+          - name: b_gpa
+            description: "WTO GPA coverage flag (Y/N) — open to non-EU competition."
+          - name: b_contractor_sme
+            description: "SME contractor flag (Y/N)."
+          - name: b_awarded_to_a_group
+            description: "Awarded to a consortium / group flag (Y/N)."
+          - name: top_type
+            description: "Procurement procedure type code (OPE/RES/NEG/...)."
+          - name: type_of_contract
+            description: "Contract type code (W = Works, U = Supplies, S = Services)."
+          - name: crit_code
+            description: "Award criteria code (M = lowest price, V = best price-quality, L = other)."
+
+      - name: contract_notices
+        description: "Contract Notices (CN) 2018–2023 — calls for tenders. ~7.7M rows."
+        columns:
+          - name: id_notice_cn
+            description: "Contract notice identifier."
+          - name: future_can_id
+            description: "Expected award-notice id; links a CN to its future CAN (id_notice_can)."
+          - name: dt_dispatch
+            description: "Notice dispatch date (string, DD/MM/YY)."
+          - name: cae_name
+            description: "Contracting authority (buyer) name."
+          - name: iso_country_code
+            description: "Buyer ISO country code (2 letters)."
+          - name: cpv
+            description: "CPV code(s) ('---' separated)."
+          - name: type_of_contract
+            description: "Contract type code (W/U/S)."
+          - name: b_fra_agreement
+            description: "Framework agreement flag (Y/N)."
+          - name: value_euro
+            description: "Estimated value in EUR (string)."
+          - name: cancelled
+            description: "Cancellation flag (0/1)."
+          - name: year
+            description: "Reporting year of the notice."
+
+      - name: cpv_codes
+        description: "CPV 2008 (rev. 2013) reference dictionary — code to multilingual name."
+        columns:
+          - name: code
+            description: "CPV code in 8-digit-check format (e.g. 79411000-8)."
+          - name: en
+            description: "CPV name in English."
+          - name: pl
+            description: "CPV name in Polish."
+          - name: de
+            description: "CPV name in German."
+          - name: fr
+            description: "CPV name in French."

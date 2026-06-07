@@ -1,0 +1,113 @@
+version: 2
+
+models:
+  - name: fact_contract_award
+    description: >
+      Fact table of awarded public contracts (TED). Source is filtered to real
+      awards only (CANCELLED in {NULL,'0'}, INFO_ON_NON_AWARD IS NULL, ID_AWARD
+      present). Grain: one row per (award × contracting authority) — cae_name is
+      unnested so multi-buyer awards split into one row each, and the monetary
+      measures are divided equally across those buyers (buyer_count). Surrogate
+      keys are resolved against the dimensions; unmatched keys fall back to -1
+      (date_key to 19000101). To count distinct procedures use
+      count(distinct id_notice_can); to count distinct awards use
+      count(distinct id_award) — never count(*), because of the buyer explosion.
+    columns:
+      - name: award_key
+        description: "Surrogate key (one per fact row)."
+        tests:
+          - unique
+          - not_null
+      - name: date_key
+        description: "FK → dim_date on the award date (19000101 when missing)."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: buyer_key
+        description: "FK → dim_buyer (-1 when unmatched)."
+        tests:
+          - not_null
+      - name: supplier_key
+        description: "FK → dim_supplier on the first winner (-1 when unmatched)."
+        tests:
+          - not_null
+      - name: product_key
+        description: "FK → dim_product on the first CPV code (-1 when unmatched)."
+        tests:
+          - not_null
+      - name: location_key
+        description: "FK → dim_location on the first NUTS code (-1 when unmatched)."
+        tests:
+          - not_null
+      - name: id_award
+        description: "Natural award (lot) identifier."
+      - name: id_notice_can
+        description: "Natural award-notice identifier (one per procurement procedure)."
+      - name: award_value_euro
+        description: "Awarded value in EUR, split equally across the award's buyers."
+      - name: award_est_value_euro
+        description: "Estimated value in EUR, split equally across the award's buyers."
+      - name: number_offers
+        description: "Number of tenders received."
+      - name: days_to_award
+        description: "Days from notice dispatch to award (NULL for most rows; ~6% coverage)."
+      - name: subcontracted
+        description: "Subcontracting flag."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: eu_funds
+        description: "EU funding flag."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: fra_agreement
+        description: "Framework agreement flag."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: gpa_covered
+        description: "WTO GPA coverage flag (open to non-EU competition)."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: awarded_to_group
+        description: "Awarded to a consortium / group flag."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: recurrent_procurement
+        description: >
+          Whether the contracting authority plans to re-procure the same goods or
+          services in the future (sourced from the linked contract notice via
+          future_can_id → id_notice_can; NULL when no matching notice exists, ~21%
+          of awards).
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: renewals_allowed
+        description: >
+          Whether the contract may be renewed without a new call for tenders
+          (sourced from the linked contract notice; NULL when no matching notice
+          exists, ~21% of awards).
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: procedure_type
+        description: "Decoded procurement procedure (map_procedure_type)."
+      - name: contract_type
+        description: "Decoded contract type (Works/Supplies/Services/Not specified)."
+        tests:
+          - accepted_values:
+              values: ['Works', 'Supplies', 'Services', 'Not specified']
+      - name: award_criteria
+        description: "Decoded award criteria."
+        tests:
+          - accepted_values:
+              values:
+                - 'Lowest price'
+                - 'Best price-quality ratio'
+                - 'Other criteria'
+                - 'Not specified'

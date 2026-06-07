@@ -1,0 +1,162 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: >
+      Date dimension. Daily calendar 2014-01-01 → 2024-12-31 plus a sentinel row
+      (date_key = 19000101) used by the fact when a date is missing or invalid.
+    columns:
+      - name: date_key
+        description: "Surrogate key in YYYYMMDD form; 19000101 = unknown date."
+        tests:
+          - unique
+          - not_null
+      - name: full_date
+        description: "Calendar date (NULL for the sentinel row)."
+      - name: year
+        description: "Calendar year."
+      - name: quarter
+        description: "Quarter label, e.g. 'Q3'."
+      - name: quarter_num
+        description: "Quarter number (1–4)."
+      - name: month_num
+        description: "Month number (1–12)."
+      - name: month_name
+        description: "Full month name, e.g. 'September'."
+      - name: month_name_short
+        description: "Abbreviated month name, e.g. 'Sep'."
+      - name: day_of_week_num
+        description: "Day of week (0 = Sunday … 6 = Saturday)."
+      - name: day_of_week_name
+        description: "Full day-of-week name."
+      - name: is_weekend
+        description: "'Yes' on Saturday/Sunday, else 'No' (NULL for the sentinel)."
+        tests:
+          - accepted_values:
+              config:
+                where: "date_key != 19000101"
+              values: ['Yes', 'No']
+
+  - name: dim_buyer
+    description: >
+      Buyer (contracting authority) dimension. cae_name is exploded on ';' / '---'
+      so packed multi-authority values become one row each; names are normalised
+      (normalize_entity_name) and deduplicated by (buyer_name, country_code).
+    columns:
+      - name: buyer_key
+        description: "Surrogate key."
+        tests:
+          - unique
+          - not_null
+      - name: buyer_name
+        description: "Normalised authority name (Initial Caps, unified dashes/whitespace)."
+        tests:
+          - not_null
+      - name: buyer_type
+        description: "Decoded authority type (map_buyer_type), e.g. 'Regional or local authority'."
+      - name: main_activity
+        description: "Decoded main activity (map_main_activity); 'Multiple Activities' when comma-packed."
+      - name: country_code
+        description: "Buyer ISO country code (2 letters; 'XX' = unknown)."
+        tests:
+          - not_null
+      - name: country_name
+        description: "Decoded country name (map_country_name)."
+
+  - name: dim_supplier
+    description: >
+      Supplier (winner) dimension. win_name is unnested in parallel with
+      win_country_code on '---'; names are normalised and deduplicated by
+      (supplier_name, supplier_country).
+    columns:
+      - name: supplier_key
+        description: "Surrogate key."
+        tests:
+          - unique
+          - not_null
+      - name: supplier_name
+        description: "Normalised supplier name."
+        tests:
+          - not_null
+      - name: supplier_country
+        description: "Supplier ISO country code ('XX' = unknown)."
+      - name: supplier_country_name
+        description: "Decoded supplier country name (map_country_name)."
+      - name: entity_type
+        description: "Entity type, priority consortium > SME > large enterprise."
+        tests:
+          - accepted_values:
+              values:
+                - 'SME (Small & Medium Enterprise)'
+                - 'Consortium / Group'
+                - 'Large Enterprise'
+                - 'Unknown'
+      - name: is_sme
+        description: "SME flag decoded to 'Yes'/'No'/'Unknown'."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+
+  - name: dim_product
+    description: >
+      Product dimension built from the CPV dictionary. Hierarchical codes
+      (division 2 → group 3 → class 4 → category 5 → full 8 digits) with the
+      English name of each level resolved via the cpv_level_name macro.
+    columns:
+      - name: product_key
+        description: "Surrogate key."
+        tests:
+          - unique
+          - not_null
+      - name: cpv_code
+        description: "8-digit CPV code (INTEGER)."
+        tests:
+          - unique
+          - not_null
+      - name: cpv_division
+        description: "Division code (first 2 digits)."
+        tests:
+          - not_null
+      - name: cpv_group
+        description: "Group code (first 3 digits)."
+      - name: cpv_class
+        description: "Class code (first 4 digits)."
+      - name: cpv_category
+        description: "Category code (first 5 digits)."
+      - name: division_name
+        description: "Division name ('Unknown' when unresolved)."
+      - name: group_name
+        description: "Group name ('Unknown' when unresolved)."
+      - name: class_name
+        description: "Class name ('Unknown' when unresolved)."
+      - name: category_name
+        description: "Category name ('Unknown' when unresolved)."
+      - name: cpv_name
+        description: "Full English name of the exact CPV code."
+
+  - name: dim_location
+    description: >
+      Location dimension at NUTS-code grain (place of performance). Only valid
+      NUTS codes are kept (regex '^[A-Z]{2}[0-9A-Z]{0,3}$'); the most frequent
+      town and postal code observed for each NUTS code are attached via mode().
+    columns:
+      - name: location_key
+        description: "Surrogate key."
+        tests:
+          - unique
+          - not_null
+      - name: nuts_code
+        description: "NUTS code (2–5 chars)."
+        tests:
+          - unique
+          - not_null
+      - name: country_code
+        description: "ISO country code."
+        tests:
+          - not_null
+      - name: country_name
+        description: "Decoded country name (map_country_name)."
+      - name: city
+        description: "Most frequent town seen for this NUTS code (NULL when none)."
+      - name: postal_code
+        description: "Most frequent postal code seen for this NUTS code (NULL when none)."

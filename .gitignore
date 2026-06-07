@@ -20,3 +20,11 @@ __pycache__/
 
 # dlt internals
 .dlt/pipelines/
+
+# dbt — artefakty generowane automatycznie (nie commitować)
+dbt/dbt_packages/   
+dbt/target/         
+dbt/logs/        
+dbt/.user.yml      
+
+logs/
