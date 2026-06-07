@@ -1,0 +1,41 @@
+{% macro map_main_activity(column) -%}
+case
+    when position(',' in trim({{ column }})) > 0
+                                                        then 'Multiple Activities'
+    when lower(trim({{ column }})) = 'health'           then 'Health'
+    when lower(trim({{ column }})) = 'general public\services'
+                                                        then 'General Public Services'
+    when lower(trim({{ column }})) = 'education'        then 'Education'
+    when lower(trim({{ column }})) = 'defence'          then 'Defence'
+    when lower(trim({{ column }})) = 'public order and safety'
+                                                        then 'Public Order & Safety'
+    when lower(trim({{ column }})) = 'housing and community amenities'
+                                                        then 'Housing & Community'
+    when lower(trim({{ column }})) = 'environment'      then 'Environment'
+    when lower(trim({{ column }})) = 'social protection'
+                                                        then 'Social Protection'
+    when lower(trim({{ column }})) = 'electricity'      then 'Electricity'
+    when lower(trim({{ column }})) = 'economical anf financial affairs'
+                                                        then 'Economic & Financial Affairs'
+    when lower(trim({{ column }})) = 'railway services' then 'Railway Services'
+    when lower(trim({{ column }})) = 'urban railway, tramway, trolleybus or bus services'
+                                                        then 'Urban Transport'
+    when lower(trim({{ column }})) = 'water'            then 'Water'
+    when lower(trim({{ column }})) = 'recreation, culture and religion'
+                                                        then 'Recreation, Culture & Religion'
+    when lower(trim({{ column }})) = 'production, transport and distribution of gas and heat'
+                                                        then 'Gas & Heat'
+    when lower(trim({{ column }})) = 'exploration and extraction of coal and other solid fuels'
+                                                        then 'Coal & Solid Fuels'
+    when lower(trim({{ column }})) = 'postal services'  then 'Postal Services'
+    when lower(trim({{ column }})) = 'airport-related activities'
+                                                        then 'Airport Activities'
+    when lower(trim({{ column }})) = 'port-related activities'
+                                                        then 'Port Activities'
+    when lower(trim({{ column }})) = 'exploration and extraction of gas and oil'
+                                                        then 'Gas & Oil'
+    when lower(trim({{ column }})) in ('other', 'not specified', '')
+                                                        then 'Other'
+    else coalesce(nullif(trim({{ column }}), ''), 'Other')
+end
+{%- endmacro %}
