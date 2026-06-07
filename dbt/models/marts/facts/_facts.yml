@@ -78,6 +78,23 @@ models:
         tests:
           - accepted_values:
               values: ['Yes', 'No', 'Unknown']
+      - name: recurrent_procurement
+        description: >
+          Whether the contracting authority plans to re-procure the same goods or
+          services in the future (sourced from the linked contract notice via
+          future_can_id → id_notice_can; NULL when no matching notice exists, ~21%
+          of awards).
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: renewals_allowed
+        description: >
+          Whether the contract may be renewed without a new call for tenders
+          (sourced from the linked contract notice; NULL when no matching notice
+          exists, ~21% of awards).
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
       - name: procedure_type
         description: "Decoded procurement procedure (map_procedure_type)."
       - name: contract_type

@@ -52,6 +52,10 @@ models:
         description: "Contract type code (W/U/S)."
       - name: b_fra_agreement
         description: "Framework agreement flag (Y/N)."
+      - name: b_recurrent_procurement
+        description: "Recurrent procurement flag (Y/N) — whether the same goods/services will be re-procured in the future."
+      - name: b_renewals
+        description: "Renewals flag (Y/N) — whether the contract may be renewed without a new call for tenders."
 
   - name: stg_cpv_codes
     description: >

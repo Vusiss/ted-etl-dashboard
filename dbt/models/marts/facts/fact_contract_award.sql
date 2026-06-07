@@ -1,4 +1,14 @@
-with awarded as (
+with cn_lookup as (
+    select distinct on (future_can_id)
+        future_can_id,
+        b_recurrent_procurement,
+        b_renewals
+    from {{ ref('stg_contract_notices') }}
+    where nullif(trim(future_can_id), '') is not null
+    order by future_can_id
+),
+
+awarded as (
     select *
     from {{ ref('stg_contract_award_notices') }}
     where (cancelled is null or cancelled = '0')
@@ -48,6 +58,9 @@ select
     {{ yes_no('c.b_gpa') }}                as gpa_covered,
     {{ yes_no('c.b_awarded_to_a_group') }} as awarded_to_group,
 
+    {{ yes_no('cn.b_recurrent_procurement') }} as recurrent_procurement,
+    {{ yes_no('cn.b_renewals') }}              as renewals_allowed,
+
     {{ map_procedure_type('c.top_type') }}        as procedure_type,
     {{ map_contract_type('c.type_of_contract') }} as contract_type,
     {{ map_award_criteria('c.crit_code') }}       as award_criteria
@@ -70,3 +83,6 @@ left join {{ ref('dim_product') }} dp
 
 left join {{ ref('dim_location') }} dl
     on dl.nuts_code = coalesce(nullif(c.nuts_first, ''), 'XX')
+
+left join cn_lookup cn
+    on cn.future_can_id = c.id_notice_can

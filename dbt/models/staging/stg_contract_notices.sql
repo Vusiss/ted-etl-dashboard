@@ -26,11 +26,13 @@ cleaned as (
         trim(type_of_contract) as type_of_contract,
         trim(top_type)         as top_type,
         trim(crit_code)        as crit_code,
-        trim(b_gpa)            as b_gpa,
-        trim(b_eu_funds)       as b_eu_funds,
-        trim(b_fra_agreement)  as b_fra_agreement,
-        trim(cancelled)        as cancelled,
-        trim(year)            as year
+        trim(b_gpa)                    as b_gpa,
+        trim(b_eu_funds)               as b_eu_funds,
+        trim(b_fra_agreement)          as b_fra_agreement,
+        trim(b_recurrent_procurement)  as b_recurrent_procurement,
+        trim(b_renewals)               as b_renewals,
+        trim(cancelled)                as cancelled,
+        trim(year)                     as year
     from source
 )
 
