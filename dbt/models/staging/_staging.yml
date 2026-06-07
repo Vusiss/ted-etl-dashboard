@@ -3,37 +3,65 @@ version: 2
 models:
   - name: stg_contract_award_notices
     description: >
-      Oczyszczone ogłoszenia o udzieleniu zamówienia (CAN).
-      Daty skonwertowane do DATE, wartości do NUMERIC, trim na wszystkich tekstach.
+      Cleansed Contract Award Notices (CAN). One row per source award record.
+      Text is trimmed; dates ('DD/MM/YY') are cast to DATE via parse_ted_date;
+      monetary values are parsed with parse_money (non-positive → NULL) and
+      award_value_euro falls back to award_value_euro_fin_1. days_to_award is
+      derived as dt_award − dt_dispatch (negative differences → NULL).
     columns:
       - name: id_award
-        description: "Identyfikator udzielonego zamówienia"
+        description: "Award (lot) identifier — natural key at the fact grain."
       - name: id_notice_can
-        description: "Identyfikator ogłoszenia CAN"
+        description: "Award notice identifier; groups all lots of one procedure."
       - name: dt_dispatch
-        description: "Data wysłania ogłoszenia (DATE)"
+        description: "Notice dispatch date (DATE)."
       - name: dt_award
-        description: "Data udzielenia zamówienia (DATE)"
+        description: "Contract award date (DATE)."
       - name: days_to_award
-        description: "Liczba dni od ogłoszenia do udzielenia zamówienia (NULL gdy ujemne)"
+        description: "Days between dispatch and award (SMALLINT; NULL when negative or a date is missing)."
+      - name: cae_name
+        description: "Buyer name (raw; may pack several authorities separated by ';' or '---')."
+      - name: iso_country_code
+        description: "Buyer ISO country code."
+      - name: tal_location_nuts
+        description: "NUTS code(s) of the place of performance ('---' separated)."
+      - name: cpv
+        description: "CPV code(s) ('---' separated)."
+      - name: win_name
+        description: "Winner name(s) ('---' separated)."
       - name: award_value_euro
-        description: "Wartość zamówienia EUR (z fallback na fin_1, ujemne → NULL)"
+        description: "Awarded value in EUR (NUMERIC; fallback to fin_1; non-positive → NULL)."
+      - name: award_est_value_euro
+        description: "Estimated value in EUR (NUMERIC; non-positive → NULL)."
       - name: number_offers
-        description: "Liczba złożonych ofert (ujemne → NULL)"
+        description: "Number of tenders received (SMALLINT; negative → NULL)."
+      - name: b_awarded_to_a_group
+        description: "Consortium / group flag (Y/N), raw."
 
   - name: stg_contract_notices
     description: >
-      Oczyszczone ogłoszenia o zamówieniu (CFC).
-      Daty skonwertowane do DATE.
+      Cleansed Contract Notices (CN). One row per notice. Dates cast to DATE,
+      value parsed with parse_money (fallback to value_euro_fin_1). future_can_id
+      links a notice to its future award notice (id_notice_can).
+    columns:
+      - name: id_notice_cn
+        description: "Contract notice identifier."
+      - name: future_can_id
+        description: "Expected award-notice id (joins to contract_award_notices.id_notice_can)."
+      - name: type_of_contract
+        description: "Contract type code (W/U/S)."
+      - name: b_fra_agreement
+        description: "Framework agreement flag (Y/N)."
 
   - name: stg_cpv_codes
     description: >
-      Słownik kodów CPV po oczyszczeniu.
-      Kolumna cpv_code_raw zawiera oryginalny format 8-cyfr-check (np. 79411000-8).
+      Cleansed CPV dictionary. Keeps rows whose code is at least 9 characters
+      (8 digits + check digit). cpv_code_raw preserves the original
+      8-digit-check format (e.g. 79411000-8).
     columns:
       - name: cpv_code_raw
-        description: "Kod CPV w formacie 8-cyfry-check (np. 79411000-8)"
+        description: "CPV code in 8-digit-check format (e.g. 79411000-8)."
         tests:
           - not_null
       - name: cpv_name_en
-        description: "Nazwa CPV po angielsku"
+        description: "CPV name in English."
