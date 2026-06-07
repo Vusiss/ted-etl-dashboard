@@ -3,75 +3,94 @@ version: 2
 models:
   - name: fact_contract_award
     description: >
-      Tabela faktów — udzielone zamówienia publiczne TED 2018–2023.
-      Ziarno: jeden wiersz = jedno ID_AWARD (jedno udzielone zamówienie).
-      Filtr: CANCELLED=0, INFO_ON_NON_AWARD IS NULL, ID_AWARD IS NOT NULL.
+      Fact table of awarded public contracts (TED). Source is filtered to real
+      awards only (CANCELLED in {NULL,'0'}, INFO_ON_NON_AWARD IS NULL, ID_AWARD
+      present). Grain: one row per (award × contracting authority) — cae_name is
+      unnested so multi-buyer awards split into one row each, and the monetary
+      measures are divided equally across those buyers (buyer_count). Surrogate
+      keys are resolved against the dimensions; unmatched keys fall back to -1
+      (date_key to 19000101). To count distinct procedures use
+      count(distinct id_notice_can); to count distinct awards use
+      count(distinct id_award) — never count(*), because of the buyer explosion.
     columns:
       - name: award_key
-        description: "Klucz zastępczy (BIGINT)"
+        description: "Surrogate key (one per fact row)."
         tests:
           - unique
           - not_null
-
       - name: date_key
-        description: "FK → dim_date (19000101 gdy brak daty)"
+        description: "FK → dim_date on the award date (19000101 when missing)."
         tests:
           - not_null
           - relationships:
-              arguments:
-                to: ref('dim_date')
-                field: date_key
-
+              to: ref('dim_date')
+              field: date_key
       - name: buyer_key
-        description: "FK → dim_buyer (-1 gdy brak dopasowania)"
+        description: "FK → dim_buyer (-1 when unmatched)."
         tests:
           - not_null
-
       - name: supplier_key
-        description: "FK → dim_supplier (-1 gdy brak dopasowania)"
+        description: "FK → dim_supplier on the first winner (-1 when unmatched)."
         tests:
           - not_null
-
       - name: product_key
-        description: "FK → dim_product (-1 gdy brak dopasowania)"
+        description: "FK → dim_product on the first CPV code (-1 when unmatched)."
         tests:
           - not_null
-
       - name: location_key
-        description: "FK → dim_location (-1 gdy brak dopasowania)"
+        description: "FK → dim_location on the first NUTS code (-1 when unmatched)."
         tests:
           - not_null
-
+      - name: id_award
+        description: "Natural award (lot) identifier."
+      - name: id_notice_can
+        description: "Natural award-notice identifier (one per procurement procedure)."
       - name: award_value_euro
-        description: "Wartość zamówienia w EUR (NULL gdy brak lub ujemna)"
-
+        description: "Awarded value in EUR, split equally across the award's buyers."
+      - name: award_est_value_euro
+        description: "Estimated value in EUR, split equally across the award's buyers."
       - name: number_offers
-        description: "Liczba złożonych ofert"
-
+        description: "Number of tenders received."
       - name: days_to_award
-        description: "Liczba dni od ogłoszenia do udzielenia (NULL gdy ujemna / brak daty)"
-
+        description: "Days from notice dispatch to award (NULL for most rows; ~6% coverage)."
       - name: subcontracted
-        description: "Podwykonawstwo (Yes/No/Unknown)"
+        description: "Subcontracting flag."
         tests:
           - accepted_values:
-              arguments:
-                values: ['Yes', 'No', 'Unknown']
-
+              values: ['Yes', 'No', 'Unknown']
+      - name: eu_funds
+        description: "EU funding flag."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: fra_agreement
+        description: "Framework agreement flag."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: gpa_covered
+        description: "WTO GPA coverage flag (open to non-EU competition)."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: awarded_to_group
+        description: "Awarded to a consortium / group flag."
+        tests:
+          - accepted_values:
+              values: ['Yes', 'No', 'Unknown']
+      - name: procedure_type
+        description: "Decoded procurement procedure (map_procedure_type)."
       - name: contract_type
-        description: "Typ kontraktu (Works/Supplies/Services/Not specified)"
+        description: "Decoded contract type (Works/Supplies/Services/Not specified)."
         tests:
           - accepted_values:
-              arguments:
-                values: ['Works', 'Supplies', 'Services', 'Not specified']
-
+              values: ['Works', 'Supplies', 'Services', 'Not specified']
       - name: award_criteria
-        description: "Kryterium oceny (Lowest price / Best price-quality ratio / Other criteria)"
+        description: "Decoded award criteria."
         tests:
           - accepted_values:
-              arguments:
-                values:
-                  - 'Lowest price'
-                  - 'Best price-quality ratio'
-                  - 'Other criteria'
-                  - 'Not specified'
+              values:
+                - 'Lowest price'
+                - 'Best price-quality ratio'
+                - 'Other criteria'
+                - 'Not specified'
