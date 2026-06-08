@@ -28,11 +28,12 @@ def _postgres_destination():
 def _load(context: OpExecutionContext, resource, table: str) -> MaterializeResult:
     """Run a single dlt resource and report the resulting row count."""
     pipeline = dlt.pipeline(
-        pipeline_name="ted_raw",
+        pipeline_name=f"ted_raw_{table}",
         destination=_postgres_destination(),
         dataset_name=RAW_SCHEMA,
         progress="log",
     )
+    pipeline.drop_pending_packages()
     info = pipeline.run(resource)
 
     with pipeline.sql_client() as client:
