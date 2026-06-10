@@ -52,7 +52,16 @@ models:
       - name: number_offers
         description: "Number of tenders received."
       - name: days_to_award
-        description: "Days from notice dispatch to award (NULL for most rows; ~6% coverage)."
+        description: "Days from award-notice (CAN) dispatch to award (NULL for most rows; ~6% coverage). Narrow: measures award-notice processing, not the full procurement lead time — use notice_to_award_days for that."
+      - name: notice_to_award_days
+        description: >
+          True procurement lead time in days: from the original contract-notice
+          (call for tenders) dispatch to the award. Sourced via the CN<->CAN link
+          (stg_contract_notices.future_can_id = id_notice_can), anchored on the
+          earliest CN dispatch. Bounded to [0, 2191] days (the 2018-2023 data
+          window) to drop date-parse artifacts. NULL when the award has no linked
+          notice (~22% of rows). This is the correct measure for the
+          "announcement -> winner selection" question.
       - name: subcontracted
         description: "Subcontracting flag."
         tests:

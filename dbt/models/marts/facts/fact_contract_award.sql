@@ -1,11 +1,12 @@
 with cn_lookup as (
     select distinct on (future_can_id)
         future_can_id,
+        dt_dispatch as cn_dispatch_date,
         b_recurrent_procurement,
         b_renewals
     from {{ ref('stg_contract_notices') }}
     where nullif(trim(future_can_id), '') is not null
-    order by future_can_id
+    order by future_can_id, dt_dispatch
 ),
 
 awarded as (
@@ -51,6 +52,12 @@ select
     c.award_est_value_euro / c.buyer_count as award_est_value_euro,
     c.number_offers,
     c.days_to_award,
+    case
+        when cn.cn_dispatch_date is not null
+         and c.dt_award is not null
+         and (c.dt_award - cn.cn_dispatch_date) between 0 and 2191
+        then (c.dt_award - cn.cn_dispatch_date)::smallint
+    end as notice_to_award_days,
 
     {{ yes_no('c.b_subcontracted') }}      as subcontracted,
     {{ yes_no('c.b_eu_funds') }}           as eu_funds,
