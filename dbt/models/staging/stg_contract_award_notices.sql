@@ -58,6 +58,20 @@ final as (
             then (dt_award - dt_dispatch)::smallint
         end as days_to_award
     from typed
+    -- Optional award-year window. Without the vars the model loads every year
+    -- (full ETL run); pass e.g. --vars '{award_year_start: 2018, award_year_end: 2021}'
+    -- to scope the whole star schema (fact + CAN-derived dims) to that window.
+    {%- set yr_start = var('award_year_start', none) %}
+    {%- set yr_end   = var('award_year_end', none) %}
+    {%- if yr_start is not none or yr_end is not none %}
+    where dt_award is not null
+      {%- if yr_start is not none %}
+      and extract(year from dt_award) >= {{ yr_start }}
+      {%- endif %}
+      {%- if yr_end is not none %}
+      and extract(year from dt_award) <= {{ yr_end }}
+      {%- endif %}
+    {%- endif %}
 )
 
 select * from final

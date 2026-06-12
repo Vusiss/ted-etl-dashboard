@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_cn_lookup
+    description: >
+      One row per future_can_id (the earliest-dispatched Contract Notice pointing
+      to a future award). Indexed helper feeding fact_contract_award's notice ->
+      award join.
+    columns:
+      - name: future_can_id
+        description: CAN id this contract notice points to; unique join key.
+        data_tests:
+          - unique
+          - not_null

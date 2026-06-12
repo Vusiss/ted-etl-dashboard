@@ -8,12 +8,19 @@ from dagster import (
     AssetSelection,
     Definitions,
     DefaultScheduleStatus,
+    RunConfig,
     ScheduleDefinition,
     define_asset_job,
+    job,
 )
 
 from . import raw_assets
-from .dbt_assets import dbt_resource, ted_dbt_assets
+from .dbt_assets import (
+    DbtBuildConfig,
+    dbt_resource,
+    drop_warehouse_schemas_op,
+    ted_dbt_assets,
+)
 
 raw_layer = [
     raw_assets.contract_notices,
@@ -30,6 +37,23 @@ dbt_build_job = define_asset_job(
     selection=AssetSelection.assets(ted_dbt_assets),
 )
 
+# Windowed warehouse build: same dbt assets, but only awards from 2018-2021
+# (forwarded as dbt --vars). Handy for a quick demo subset.
+dbt_build_2018_2021_job = define_asset_job(
+    "ted_dbt_build_2018_2021",
+    selection=AssetSelection.assets(ted_dbt_assets),
+    config=RunConfig(
+        ops={"ted_dbt_assets": DbtBuildConfig(award_year_start=2018, award_year_end=2021)}
+    ),
+)
+
+
+# Clean the warehouse for a quick test reset: drop staging + marts (raw kept), so
+# the next dbt build re-creates them from scratch without re-ingesting sources.
+@job(name="ted_clean_staging_marts")
+def clean_staging_marts_job():
+    drop_warehouse_schemas_op()
+
 weekly_refresh = ScheduleDefinition(
     name="weekly_full_refresh",
     job=full_refresh_job,
@@ -40,6 +64,6 @@ weekly_refresh = ScheduleDefinition(
 defs = Definitions(
     assets=[*raw_layer, ted_dbt_assets],
     resources={"dbt": dbt_resource},
-    jobs=[full_refresh_job, dbt_build_job],
+    jobs=[full_refresh_job, dbt_build_job, dbt_build_2018_2021_job, clean_staging_marts_job],
     schedules=[weekly_refresh],
 )

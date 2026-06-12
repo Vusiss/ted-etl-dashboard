@@ -1,15 +1,4 @@
-with cn_lookup as (
-    select distinct on (future_can_id)
-        future_can_id,
-        dt_dispatch as cn_dispatch_date,
-        b_recurrent_procurement,
-        b_renewals
-    from {{ ref('stg_contract_notices') }}
-    where nullif(trim(future_can_id), '') is not null
-    order by future_can_id, dt_dispatch
-),
-
-awarded as (
+with awarded as (
     select *
     from {{ ref('stg_contract_award_notices') }}
     where (cancelled is null or cancelled = '0')
@@ -91,5 +80,5 @@ left join {{ ref('dim_product') }} dp
 left join {{ ref('dim_location') }} dl
     on dl.nuts_code = coalesce(nullif(c.nuts_first, ''), 'XX')
 
-left join cn_lookup cn
+left join {{ ref('int_cn_lookup') }} cn
     on cn.future_can_id = c.id_notice_can

@@ -5,6 +5,17 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    # Tuning for the heavy dbt fact build: the default work_mem=4MB makes the
+    # multi-million-row sorts/hashes spill to disk. Set here so a from-scratch
+    # `docker compose up` is reproducibly tuned (applies on every container start).
+    command:
+      - "postgres"
+      - "-c"
+      - "work_mem=256MB"
+      - "-c"
+      - "maintenance_work_mem=512MB"
+      - "-c"
+      - "max_parallel_workers_per_gather=4"
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:

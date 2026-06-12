@@ -29,5 +29,6 @@ dbt/.user.yml
 
 logs/
 
+.tmp_*
 
 *.pbix
