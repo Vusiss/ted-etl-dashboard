@@ -32,3 +32,4 @@ logs/
 .tmp_*
 
 *.pbix
+*.dump

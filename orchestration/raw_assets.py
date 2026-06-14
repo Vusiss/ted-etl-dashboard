@@ -6,6 +6,7 @@ dbt/models/sources.yml, giving end-to-end lineage raw -> staging -> marts.
 """
 
 import os
+from urllib.parse import quote_plus
 
 import dlt
 from dagster import AssetKey, MaterializeResult, MetadataValue, OpExecutionContext, asset
@@ -16,9 +17,24 @@ RAW_SCHEMA = "raw"
 
 
 def _postgres_destination():
-    """Build a dlt postgres destination from the same env vars dbt uses."""
+    """Build a dlt postgres destination, switching local<->cloud by DBT_TARGET.
+
+    DBT_TARGET=cloud routes ingestion to GCP Cloud SQL (GCP_SQL_* vars, SSL
+    required); anything else (default 'dev') uses the local Docker Postgres
+    (POSTGRES_* vars). Keeps dlt and dbt pointed at the same database. Passwords
+    are URL-encoded because the Cloud SQL one contains URL-reserved characters.
+    """
+    if os.environ.get("DBT_TARGET", "dev") == "cloud":
+        user = os.environ["GCP_SQL_USER"]
+        password = quote_plus(os.environ["GCP_SQL_PASSWORD"])
+        host = os.environ["GCP_SQL_HOST"]
+        port = os.environ.get("GCP_SQL_PORT", "5432")
+        dbname = os.environ["GCP_SQL_DB"]
+        return dlt.destinations.postgres(
+            f"postgresql://{user}:{password}@{host}:{port}/{dbname}?sslmode=require"
+        )
     user = os.environ["POSTGRES_USER"]
-    password = os.environ["POSTGRES_PASSWORD"]
+    password = quote_plus(os.environ["POSTGRES_PASSWORD"])
     host = os.environ.get("POSTGRES_HOST", "localhost")
     port = os.environ.get("POSTGRES_PORT", "5432")
     dbname = os.environ["POSTGRES_DB"]

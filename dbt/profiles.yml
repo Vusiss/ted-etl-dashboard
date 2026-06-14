@@ -10,3 +10,16 @@ ted:
       dbname: "{{ env_var('POSTGRES_DB') }}"
       schema: staging
       threads: 4
+
+    cloud:
+      type: postgres
+      host: "{{ env_var('GCP_SQL_HOST') }}"
+      port: "{{ env_var('GCP_SQL_PORT', '5432') | int }}"
+      user: "{{ env_var('GCP_SQL_USER') }}"
+      password: "{{ env_var('GCP_SQL_PASSWORD') }}"
+      dbname: "{{ env_var('GCP_SQL_DB') }}"
+      schema: staging
+      threads: 4
+      sslmode: require
+      connect_timeout: 30
+      keepalives_idle: 0

@@ -6,8 +6,13 @@ ingestion assets become the upstream dependencies of the staging models.
 """
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Mapping
+
+# dbt/dlt target switch: 'cloud' routes the whole pipeline to GCP Cloud SQL,
+# anything else (default) stays on the local Docker Postgres.
+DBT_TARGET = os.environ.get("DBT_TARGET", "dev")
 
 from dagster import AssetKey, Config, OpExecutionContext, op
 from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
@@ -47,7 +52,7 @@ class DbtBuildConfig(Config):
 
 @dbt_assets(manifest=ted_dbt_project.manifest_path, dagster_dbt_translator=TedDbtTranslator())
 def ted_dbt_assets(context: OpExecutionContext, dbt: DbtCliResource, config: DbtBuildConfig):
-    args = ["build"]
+    args = ["build", "--target", DBT_TARGET]
     dbt_vars = {
         key: value
         for key, value in (
@@ -68,8 +73,8 @@ def drop_warehouse_schemas_op(context: OpExecutionContext, dbt: DbtCliResource) 
     Runs the drop_warehouse_schemas dbt macro so a test rebuild can start from a
     clean warehouse without re-ingesting the raw layer.
     """
-    context.log.info("Dropping warehouse schemas staging + marts (raw untouched)")
-    dbt.cli(["run-operation", "drop_warehouse_schemas"]).wait()
+    context.log.info("Dropping warehouse schemas staging + marts (raw untouched) on target=%s", DBT_TARGET)
+    dbt.cli(["run-operation", "drop_warehouse_schemas", "--target", DBT_TARGET]).wait()
 
 
 
