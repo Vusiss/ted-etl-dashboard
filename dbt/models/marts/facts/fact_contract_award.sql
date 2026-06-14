@@ -37,8 +37,8 @@ select
     c.id_award,
     c.id_notice_can,
 
-    c.award_value_euro     / c.buyer_count as award_value_euro,
-    c.award_est_value_euro / c.buyer_count as award_est_value_euro,
+    round(c.award_value_euro     / c.buyer_count, 2) as award_value_euro,
+    round(c.award_est_value_euro / c.buyer_count, 2) as award_est_value_euro,
     c.number_offers,
     c.days_to_award,
     case

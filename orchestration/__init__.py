@@ -21,6 +21,7 @@ from .dbt_assets import (
     drop_warehouse_schemas_op,
     ted_dbt_assets,
 )
+from .serving_assets import marts_in_bigquery
 
 raw_layer = [
     raw_assets.contract_notices,
@@ -31,17 +32,18 @@ raw_layer = [
 # Full pipeline: re-ingest raw, then rebuild + test the warehouse.
 full_refresh_job = define_asset_job("ted_full_refresh", selection=AssetSelection.all())
 
-# Warehouse only: rebuild + test dbt without re-downloading the sources.
+# Warehouse only: rebuild + test dbt without re-downloading the sources, then
+# refresh the BigQuery serving copy.
 dbt_build_job = define_asset_job(
     "ted_dbt_build",
-    selection=AssetSelection.assets(ted_dbt_assets),
+    selection=AssetSelection.assets(ted_dbt_assets, marts_in_bigquery),
 )
 
-# Windowed warehouse build: same dbt assets, but only awards from 2018-2021
-# (forwarded as dbt --vars). Handy for a quick demo subset.
+# Windowed warehouse build: same dbt assets (+ BigQuery sync), but only awards
+# from 2018-2021 (forwarded as dbt --vars). Handy for a quick demo subset.
 dbt_build_2018_2021_job = define_asset_job(
     "ted_dbt_build_2018_2021",
-    selection=AssetSelection.assets(ted_dbt_assets),
+    selection=AssetSelection.assets(ted_dbt_assets, marts_in_bigquery),
     config=RunConfig(
         ops={"ted_dbt_assets": DbtBuildConfig(award_year_start=2018, award_year_end=2021)}
     ),
@@ -62,7 +64,7 @@ weekly_refresh = ScheduleDefinition(
 )
 
 defs = Definitions(
-    assets=[*raw_layer, ted_dbt_assets],
+    assets=[*raw_layer, ted_dbt_assets, marts_in_bigquery],
     resources={"dbt": dbt_resource},
     jobs=[full_refresh_job, dbt_build_job, dbt_build_2018_2021_job, clean_staging_marts_job],
     schedules=[weekly_refresh],

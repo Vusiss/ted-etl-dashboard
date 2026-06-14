@@ -1,6 +1,10 @@
 # Env & secrets
 .env
 .dlt/secrets.toml
+# GCP service account keys
+*-sa.json
+gcp-*.json
+service-account*.json
 
 # Local data & cache
 .local/
